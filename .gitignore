@@ -56,3 +56,6 @@ __history/
 /tests/RedisClientTests.res
 *.stat 
 *.res 
+
+# Lazarus backups
+backup/
