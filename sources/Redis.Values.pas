@@ -101,6 +101,9 @@ type
   end;
 
 {$IFDEF FPC}
+
+  { TUnicodeStringHelper }
+
   TUnicodeStringHelper = Type Helper for string // string = UnicodeString here
   private
     Function GetChar(AIndex : SizeInt) : Char;
@@ -109,13 +112,16 @@ type
     Class Function Join(const Separator: string; const Values: array of string): string; overload; static;
     Class Function Join(const Separator: string; const Values: array of string; StartIndex: SizeInt; ACount: SizeInt): string; overload; static;
     Class Function ToInteger(const S: string): Integer; overload; static; inline;
+    Function DeQuotedString(const AQuoteChar: Char): string;
     Function IsEmpty: Boolean;
-    Function Remove(StartIndex: SizeInt): string; overload; inline;
-    Function Remove(StartIndex: SizeInt; ACount: SizeInt): string; overload; inline;
+    Function Remove(StartIndex: SizeInt): string; overload;
+    Function Remove(StartIndex: SizeInt; ACount: SizeInt): string; overload;
+    Function Split(const Separators: array of Char): TArray<string>;
     Function Substring(AStartIndex: SizeInt): string; overload;
     Function Substring(AStartIndex: SizeInt; ALen: SizeInt): string; overload;
     Function ToInteger: Integer; overload; inline;
     Function ToLower: string; overload; inline;
+    Function Trim: string;
     property Chars[AIndex: SizeInt]: Char read GetChar;
     property Length: SizeInt read GetLength;
   end;
@@ -341,6 +347,16 @@ begin
   Result := StrToInt(AnsiString(S));
 end;
 
+function TUnicodeStringHelper.DeQuotedString(const AQuoteChar: Char): string;
+begin
+  Result := Self;
+  if (System.Length(Result) >= 2) and
+    ((Result[1] = AQuoteChar) and (Result[System.Length(Result)] = AQuoteChar)) then
+  begin
+    Result := Copy(Result, 2, System.Length(Result) - 2);
+  end;
+end;
+
 function TUnicodeStringHelper.IsEmpty: Boolean;
 begin
   Result := (Length = 0);
@@ -355,6 +371,65 @@ function TUnicodeStringHelper.Remove(StartIndex: SizeInt; ACount: SizeInt): stri
 begin
   Result := Self;
   System.Delete(Result, StartIndex + 1, ACount);
+end;
+
+function TUnicodeStringHelper.Split(const Separators: array of Char
+  ): TArray<string>;
+var
+  StartPos, I, J: Integer;
+  List: array of string;
+  Count: Integer;
+  IsSeparator: Boolean;
+begin
+  Result := nil;
+  List := nil;
+  Count := 0;
+  StartPos := 1;
+  I := 1;
+
+  // Handle empty string
+  if System.Length(Self) = 0 then
+    Exit;
+
+  // Handle empty separator array - return whole string
+  if System.Length(Separators) = 0 then
+  begin
+    SetLength(Result, 1);
+    Result[0] := Self;
+    Exit;
+  end;
+
+  while I <= System.Length(Self) do
+  begin
+    // Check if current character is a separator
+    IsSeparator := False;
+    for J := Low(Separators) to High(Separators) do
+    begin
+      if Self[I] = Separators[J] then
+      begin
+        IsSeparator := True;
+        Break;
+      end;
+    end;
+
+    if IsSeparator then
+    begin
+      // Add substring before separator
+      Inc(Count);
+      SetLength(List, Count);
+      List[Count - 1] := Copy(Self, StartPos, I - StartPos);
+      StartPos := I + 1;
+    end;
+
+    Inc(I);
+  end;
+
+  // Add remaining part
+  Inc(Count);
+  SetLength(List, Count);
+  List[Count - 1] := Copy(Self, StartPos, System.Length(Self) - StartPos + 1);
+
+  Result := List;
 end;
 
 function TUnicodeStringHelper.Substring(AStartIndex: SizeInt): string;
@@ -376,6 +451,11 @@ end;
 function TUnicodeStringHelper.ToLower: string;
 begin
   Result := LowerCase(Self);
+end;
+
+function TUnicodeStringHelper.Trim: string;
+begin
+  Result := SysUtils.Trim(Self);
 end;
 {$ENDIF}
 

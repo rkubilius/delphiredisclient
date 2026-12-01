@@ -2166,7 +2166,7 @@ end;
 function NewRedisCommand(const RedisCommandString: string): IRedisCommand;
 begin
   Result := TRedisCommand.Create;
-  TRedisCommand(Result).SetCommand(RedisCommandString);
+  Result.SetCommand(RedisCommandString);
 end;
 
 function TRedisClient.GEOADD(const Key: string; const Latitude, Longitude: Extended; Member: string): Integer;

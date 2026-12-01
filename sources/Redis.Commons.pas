@@ -81,11 +81,11 @@ type
   IRedisClient = interface;
 
   {$IFDEF FPC} // No anonymous method support
-  TRedisTransactionProc = procedure(const Redis: IRedisClient);
-  TRedisTimeoutCallback = function: boolean;
-  TRedisAction = procedure;
-  TRedisScanCallback = procedure(Arg1: TArray<string>);
-  TRedisSubscribeCallback = procedure(Arg1, Arg2: string);
+  TRedisTransactionProc = procedure(const Redis: IRedisClient) of object;
+  TRedisTimeoutCallback = function: boolean of object;
+  TRedisAction = procedure of object;
+  TRedisScanCallback = procedure(Arg1: TArray<string>) of object;
+  TRedisSubscribeCallback = procedure(Arg1, Arg2: string) of object;
   {$ELSE}
   TRedisTransactionProc = reference to procedure(const Redis: IRedisClient);
   TRedisTimeoutCallback = reference to function: boolean;
