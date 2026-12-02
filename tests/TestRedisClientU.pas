@@ -1,4 +1,4 @@
-// *************************************************************************** }
+ï»¿// *************************************************************************** }
 //
 // Delphi REDIS Client
 //
@@ -35,6 +35,7 @@ unit TestRedisClientU;
 
 {$IFDEF FPC}
   {$mode DelphiUnicode}
+  {$CODEPAGE UTF8}
 {$ENDIF}
 
 interface
@@ -1379,7 +1380,7 @@ procedure TestRedisClient.TestSetGetUnicode;
 var
   Res: TRedisString;
 const
-  NonStdASCIIValue = 'àèéìòùç@§°`';
+  NonStdASCIIValue = 'Ã Ã¨Ã©Ã¬Ã²Ã¹Ã§@Â§Â°`';
 begin
   CheckTrue(FRedis.&SET('nome', NonStdASCIIValue));
   Res := FRedis.GET('nome');
