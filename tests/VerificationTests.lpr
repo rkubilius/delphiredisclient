@@ -1,3 +1,8 @@
+// FPC 3.2.2 cannot compile the anonymous functions in VerificationTests.dpr,
+// so this file runs the same tests using named routines. Once the minimum
+// FPC version can compile those functions, both compilers can share
+// VerificationTests.dpr.
+
 program VerificationTests;
 
 {$MODE DELPHIUNICODE}
